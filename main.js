@@ -3,7 +3,18 @@ import * as THREE from 'three';
 //we need a scene, camera, & renderer
 const scene = new THREE.Scene()
 // const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-const camera = new THREE.OrthographicCamera(-1, 1, 5, -10, 0.1, 1000);
+const verticalSpan = 15;
+const aspect = window.innerWidth / window.innerHeight;
+
+const camera = new THREE.OrthographicCamera(
+    -(verticalSpan * aspect) / 2,
+    (verticalSpan * aspect) / 2,
+    5,
+    -10,
+    0.1,
+    1000
+);
+
 const renderer = new THREE.WebGLRenderer();
 
 //set renderer size
@@ -16,7 +27,7 @@ renderer.setAnimationLoop(animate);
 document.body.appendChild(renderer.domElement);
 
 //setting the geometry and aaterial
-const geometryCube = new THREE.BoxGeometry(0.2, 1, 1);
+const geometryCube = new THREE.BoxGeometry(1, 1, 1);
 const materialCube = new THREE.MeshBasicMaterial( { color: 0xFFD1DC });
 
 //make cube using geometry and material
@@ -27,15 +38,23 @@ const geometryWall = new THREE.BoxGeometry(10, 0.1, 1);
 const materialWall = new THREE.MeshBasicMaterial( { color: 0xF2F0EF } );
 
 const wall = new THREE.Mesh(geometryWall, materialWall);
+
+//add a ball
+const geometryBall = new THREE.SphereGeometry(0.15, 32, 16);
+const materialBall = new THREE.MeshBasicMaterial( { color: 0xFFC000 } );
+
+const ball = new THREE.Mesh(geometryBall, materialBall);
+
 //add element to scene
 scene.add(cube);
 scene.add(wall);
+scene.add(ball);
 
 cube.position.y = -5;
 wall.position.y = 2;
 
 //set camera position
-camera.position.z = 10;
+camera.position.z = 1;
 
 //render scene
 renderer.render(scene, camera)
@@ -43,21 +62,35 @@ renderer.render(scene, camera)
 //create bounding boxes for testing collision
 const cubeBox = new THREE.Box3;
 const wallBox = new THREE.Box3;
+const ballBox = new THREE.Box3;
+
+const ballVelocity = new THREE.Vector3(0, 0.1, 0);
+const velocityDown = new THREE.Vector3(0, -0.1, 0);
+
 
 //animate cube
 function animate() {
     const previousPosition = cube.position.clone();
+    const previousBallPosition = ball.position.clone();
+    ball.position.add(ballVelocity);
 
     move();
 
     //set world axis aligned bounding boxes
     cubeBox.setFromObject(cube);
     wallBox.setFromObject(wall);
+    ballBox.setFromObject(ball);
 
     //check for intersection (inbuilt method)
     if (cubeBox.intersectsBox(wallBox)) {
         //ig it's setting the current position to a copy of the previous postion? but why do we need to copy?
         cube.position.copy(previousPosition);
+    }
+
+    //reverse the velocity in whatever direction
+    if ( ballBox.intersectsBox(wallBox) || ballBox.intersectsBox(cubeBox)) {
+        ball.position.copy(previousBallPosition);
+        ballVelocity.y *= -1;
     }
 
     renderer.render(scene, camera);
