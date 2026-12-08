@@ -34,7 +34,7 @@ const materialCube = new THREE.MeshBasicMaterial( { color: 0xFFD1DC });
 const cube = new THREE.Mesh(geometryCube, materialCube);
 
 //add a wall
-const geometryWall = new THREE.BoxGeometry(10, 0.1, 1);
+const geometryWall = new THREE.BoxGeometry(100, 0.1, 1);
 const materialWall = new THREE.MeshBasicMaterial( { color: 0xF2F0EF } );
 
 const wall = new THREE.Mesh(geometryWall, materialWall);
@@ -64,9 +64,9 @@ const cubeBox = new THREE.Box3;
 const wallBox = new THREE.Box3;
 const ballBox = new THREE.Box3;
 
-const ballVelocity = new THREE.Vector3(0, 0.1, 0);
-const velocityDown = new THREE.Vector3(0, -0.1, 0);
+const ballVelocity = new THREE.Vector3(0.02, 0.1, 0);
 
+const direction = Math.random();
 
 //animate cube
 function animate() {
@@ -91,6 +91,7 @@ function animate() {
     if ( ballBox.intersectsBox(wallBox) || ballBox.intersectsBox(cubeBox)) {
         ball.position.copy(previousBallPosition);
         ballVelocity.y *= -1;
+        ballVelocity.x *= direction;
     }
 
     renderer.render(scene, camera);
@@ -133,10 +134,10 @@ function keyUpHandler(event) {
 
 function move() {
     if (rightPressed){
-        cube.position.x += 0.01;
+        cube.position.x += 0.1;
     }
     else if (leftPressed){
-        cube.position.x -= 0.01;
+        cube.position.x -= 0.1;
     }
     if (downPressed){
         cube.position.y -= 0.1;
