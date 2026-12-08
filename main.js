@@ -40,9 +40,26 @@ camera.position.z = 10;
 //render scene
 renderer.render(scene, camera)
 
+//create bounding boxes for testing collision
+const cubeBox = new THREE.Box3;
+const wallBox = new THREE.Box3;
+
 //animate cube
 function animate() {
+    const previousPosition = cube.position.clone();
+
     move();
+
+    //set world axis aligned bounding boxes
+    cubeBox.setFromObject(cube);
+    wallBox.setFromObject(wall);
+
+    //check for intersection (inbuilt method)
+    if (cubeBox.intersectsBox(wallBox)) {
+        //ig it's setting the current position to a copy of the previous postion? but why do we need to copy?
+        cube.position.copy(previousPosition);
+    }
+
     renderer.render(scene, camera);
 }
 
@@ -89,9 +106,20 @@ function move() {
         cube.position.x -= 0.01;
     }
     if (downPressed){
-        cube.position.y -= 0.01;
+        cube.position.y -= 0.1;
     }
     else if (upPressed){
-        cube.position.y += 0.01;
+        cube.position.y += 0.1;
     }
+}
+
+function intersect(a, b) {
+    return (
+        a.minX <= b.maxX &&
+        a.maxX >= b.minX &&
+        a.minY <= b.maxY &&
+        a.maxY >= b.minY &&
+        a.minZ <= b.maxZ &&
+        a.maxZ >= b.minZ
+    );
 }
