@@ -2,7 +2,8 @@ import * as THREE from 'three';
 
 //we need a scene, camera, & renderer
 const scene = new THREE.Scene()
-const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+// const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+const camera = new THREE.OrthographicCamera(-1, 1, 5, -10, 0.1, 1000);
 const renderer = new THREE.WebGLRenderer();
 
 //set renderer size
@@ -15,17 +16,26 @@ renderer.setAnimationLoop(animate);
 document.body.appendChild(renderer.domElement);
 
 //setting the geometry and aaterial
-const geometry = new THREE.BoxGeometry(1, 1, 1);
-const material = new THREE.MeshBasicMaterial( { color: 0xFFD1DC });
+const geometryCube = new THREE.BoxGeometry(0.2, 1, 1);
+const materialCube = new THREE.MeshBasicMaterial( { color: 0xFFD1DC });
 
 //make cube using geometry and material
-const cube = new THREE.Mesh(geometry, material);
+const cube = new THREE.Mesh(geometryCube, materialCube);
 
+//add a wall
+const geometryWall = new THREE.BoxGeometry(10, 0.1, 1);
+const materialWall = new THREE.MeshBasicMaterial( { color: 0xF2F0EF } );
+
+const wall = new THREE.Mesh(geometryWall, materialWall);
 //add element to scene
 scene.add(cube);
+scene.add(wall);
+
+cube.position.y = -5;
+wall.position.y = 2;
 
 //set camera position
-camera.position.z = 5;
+camera.position.z = 10;
 
 //render scene
 renderer.render(scene, camera)
@@ -73,15 +83,15 @@ function keyUpHandler(event) {
 
 function move() {
     if (rightPressed){
-        cube.position.x += 0.1;
+        cube.position.x += 0.01;
     }
     else if (leftPressed){
-        cube.position.x -= 0.1;
+        cube.position.x -= 0.01;
     }
     if (downPressed){
-        cube.position.y -= 0.1;
+        cube.position.y -= 0.01;
     }
     else if (upPressed){
-        cube.position.y += 0.1;
+        cube.position.y += 0.01;
     }
 }
