@@ -28,12 +28,60 @@ scene.add(cube);
 camera.position.z = 5;
 
 //render scene
-// renderer.render(scene, camera)
+renderer.render(scene, camera)
 
 //animate cube
 function animate() {
-    cube.rotation.x += 0.01;
-    cube.rotation.y += 0.01;
-
+    move();
     renderer.render(scene, camera);
+}
+
+//add event listener for keyUp and keyDown functions
+document.addEventListener("keydown", keyDownHandler);
+document.addEventListener("keyup", keyUpHandler);
+
+let rightPressed = false;
+let leftPressed = false;
+let upPressed = false;
+let downPressed = false;
+
+function keyDownHandler(event) {
+    if (event.code === "ArrowRight") {
+        rightPressed = true;
+    } else if (event.code === "ArrowLeft") {
+        leftPressed = true;
+    }
+    if (event.code === "ArrowDown") {
+        downPressed = true;
+    } else if (event.code === "ArrowUp") {
+        upPressed = true;
+  }
+}
+
+function keyUpHandler(event) {
+    if (event.code === "ArrowRight") {
+        rightPressed = false;
+    } else if (event.code === "ArrowLeft") {
+        leftPressed = false;
+    }
+    if (event.code === "ArrowDown") {
+        downPressed = false;
+    } else if (event.code === "ArrowUp") {
+        upPressed = false;
+  }
+}
+
+function move() {
+    if (rightPressed){
+        cube.position.x += 0.1;
+    }
+    else if (leftPressed){
+        cube.position.x -= 0.1;
+    }
+    if (downPressed){
+        cube.position.y -= 0.1;
+    }
+    else if (upPressed){
+        cube.position.y += 0.1;
+    }
 }
