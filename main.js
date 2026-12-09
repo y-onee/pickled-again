@@ -79,12 +79,8 @@ const courtBox = new THREE.Box3;
 
 const ballVelocity = new THREE.Vector3(0.02, 0.1, 0);
 
-const direction = Math.random() < 0.5 ? -1 : 1;
-
 const courtCenter = new THREE.Vector3();
 const cubeCenter = new THREE.Vector3();
-
-
 
 //animate cube
 function animate() {
@@ -117,10 +113,14 @@ function animate() {
     }
 
     //reverse the velocity in whatever direction
-    if ( ballBox.intersectsBox(wallBox) || ballBox.intersectsBox(cubeBox)) {
+    if (ballBox.intersectsBox(wallBox)) {
+    ball.position.copy(previousBallPosition);
+    ballVelocity.y *= -1;
+    }
+
+    if (ballBox.intersectsBox(cubeBox)) {
         ball.position.copy(previousBallPosition);
-        ballVelocity.y *= -1;
-        ballVelocity.x *= cubeBox.min.x;
+        ballVelocity.set(0, 0.1, 0).applyQuaternion(cube.quaternion);
     }
 
     renderer.render(scene, camera);
