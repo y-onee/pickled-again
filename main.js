@@ -2,6 +2,8 @@ import * as THREE from 'three';
 
 //we need a scene, camera, & renderer
 const scene = new THREE.Scene()
+const axesHelper = new THREE.AxesHelper(5);
+
 // const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
 const verticalSpan = 15;
 const aspect = window.innerWidth / window.innerHeight;
@@ -27,7 +29,7 @@ renderer.setAnimationLoop(animate);
 document.body.appendChild(renderer.domElement);
 
 //setting the geometry and aaterial
-const geometryCube = new THREE.BoxGeometry(1, 1, 1);
+const geometryCube = new THREE.BoxGeometry(1, 0.3, 1);
 const materialCube = new THREE.MeshBasicMaterial( { color: 0xFFD1DC });
 
 //make cube using geometry and material
@@ -35,7 +37,7 @@ const cube = new THREE.Mesh(geometryCube, materialCube);
 
 //add a wall
 const geometryWall = new THREE.BoxGeometry(100, 0.1, 1);
-const materialWall = new THREE.MeshBasicMaterial( { color: 0xF2F0EF } );
+const materialWall = new THREE.MeshBasicMaterial( { color: 0x000000 } );
 
 const wall = new THREE.Mesh(geometryWall, materialWall);
 
@@ -45,13 +47,23 @@ const materialBall = new THREE.MeshBasicMaterial( { color: 0xFFC000 } );
 
 const ball = new THREE.Mesh(geometryBall, materialBall);
 
+//add a court
+const geometryCourt = new THREE.BoxGeometry(10, 12, 1);
+const materialCourt = new THREE.MeshBasicMaterial( { color: 0xF2F0EF } );
+
+const court = new THREE.Mesh(geometryCourt, materialCourt);
+
 //add element to scene
+scene.add(court);
 scene.add(cube);
 scene.add(wall);
 scene.add(ball);
+scene.add(axesHelper)
 
 cube.position.y = -5;
 wall.position.y = 2;
+court.position.y = -2.75;
+court.position.z = -1;
 
 //set camera position
 camera.position.z = 1;
@@ -63,10 +75,16 @@ renderer.render(scene, camera)
 const cubeBox = new THREE.Box3;
 const wallBox = new THREE.Box3;
 const ballBox = new THREE.Box3;
+const courtBox = new THREE.Box3;
 
 const ballVelocity = new THREE.Vector3(0.02, 0.1, 0);
 
-const direction = Math.random();
+const direction = Math.random() < 0.5 ? -1 : 1;
+
+const courtCenter = new THREE.Vector3();
+const cubeCenter = new THREE.Vector3();
+
+
 
 //animate cube
 function animate() {
@@ -77,10 +95,21 @@ function animate() {
     move();
 
     //set world axis aligned bounding boxes
+    courtBox.setFromObject(court);
     cubeBox.setFromObject(cube);
     wallBox.setFromObject(wall);
     ballBox.setFromObject(ball);
 
+    courtBox.getCenter(courtCenter);
+    cubeBox.getCenter(cubeCenter);
+
+    if (cubeCenter.x > courtCenter.x) {
+        cube.rotation.z = Math.PI / 12;
+    }
+    else if (cubeCenter.x - 1 < courtCenter.x){
+        cube.rotation.z = -Math.PI / 12;
+    }
+    
     //check for intersection (inbuilt method)
     if (cubeBox.intersectsBox(wallBox)) {
         //ig it's setting the current position to a copy of the previous postion? but why do we need to copy?
@@ -91,7 +120,7 @@ function animate() {
     if ( ballBox.intersectsBox(wallBox) || ballBox.intersectsBox(cubeBox)) {
         ball.position.copy(previousBallPosition);
         ballVelocity.y *= -1;
-        ballVelocity.x *= direction;
+        ballVelocity.x *= cubeBox.min.x;
     }
 
     renderer.render(scene, camera);
