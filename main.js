@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 //we need a scene, camera, & renderer
 const scene = new THREE.Scene()
-const axesHelper = new THREE.AxesHelper(5);
+// const axesHelper = new THREE.AxesHelper(5);
 
 // const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
 const verticalSpan = 15;
@@ -58,7 +58,7 @@ scene.add(court);
 scene.add(cube);
 scene.add(wall);
 scene.add(ball);
-scene.add(axesHelper)
+// scene.add(axesHelper);
 
 cube.position.y = -5;
 wall.position.y = 2;
@@ -99,12 +99,17 @@ function animate() {
     courtBox.getCenter(courtCenter);
     cubeBox.getCenter(cubeCenter);
 
-    if (cubeCenter.x > courtCenter.x) {
-        cube.rotation.z = Math.PI / 12;
-    }
-    else if (cubeCenter.x - 1 < courtCenter.x){
-        cube.rotation.z = -Math.PI / 12;
-    }
+    const offsetX = cubeCenter.x - courtCenter.x;
+
+    const deadZone = 0.1;
+    const maxOffset = courtBox.max.x - courtCenter.x - 0.5;
+    const progress = THREE.MathUtils.clamp(
+        (Math.abs(offsetX) - deadZone) / (maxOffset - deadZone),
+        0,
+        1
+    );
+
+    cube.rotation.z = Math.sign(offsetX) * progress * (Math.PI / 5);
     
     //check for intersection (inbuilt method)
     if (cubeBox.intersectsBox(wallBox)) {
